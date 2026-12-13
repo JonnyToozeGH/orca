@@ -31,7 +31,9 @@ import {
   claudeSelectionApplier,
   type ClaudeSelectionOutcome
 } from './claude-account-selection-sync'
+import { ClaudeLoginVerifier } from './claude-login-verifier'
 import {
+  markDuplicateClaudeLogin,
   observedClaudeFolderLogin,
   savedClaudeManagedAccountSummary
 } from './observed-claude-managed-login'
@@ -77,6 +79,8 @@ export type ClaudeAccountUsage = Pick<
   Partial<Pick<RateLimitService, 'deleteAccountReadings'>>
 
 export class ClaudeAccountSelection {
+  /** Read-only checks of "signed out" accounts' stored logins, so only a dead login asks to sign in again. */
+  readonly logins = new ClaudeLoginVerifier()
   constructor(
     private readonly store: ClaudeAccountStore,
     private readonly rateLimits: ClaudeAccountUsage,
@@ -92,20 +96,23 @@ export class ClaudeAccountSelection {
     (outcome) => this.selectionApplied(outcome)
   )
 
-  list(): ClaudeRateLimitAccountsState {
+  list({ raw = false }: { raw?: boolean } = {}): ClaudeRateLimitAccountsState {
     this.pruneSelection()
     const settings = this.store.getSettings()
     const selection = normalizeClaudeRuntimeSelection(settings)
     const accounts = settings.claudeManagedAccounts
       .map((account): ClaudeManagedAccountSummary => {
         try {
-          return this.summarize(account)
+          const summary = this.summarize(account)
+          return raw ? summary : this.logins.apply(summary)
         } catch (error) {
           console.warn('[claude-accounts] Could not read account folder:', error)
           return { ...this.savedSummary(account), needsSignIn: true }
         }
       })
       .sort((a, b) => b.updatedAt - a.updatedAt)
+      .map(markDuplicateClaudeLogin)
+    this.logins.kick(accounts)
     const userConfigDir = this.runtimeAuth.router.userConfigDir()
     const systemDefault =
       accounts.length > 0 ? readClaudeFolderLogin(claudeStateFile(userConfigDir), 5_000) : null
@@ -229,8 +236,12 @@ export class ClaudeAccountSelection {
       ) {
         throw new Error('That Claude account belongs to a different runtime.')
       }
-      const { needsSignIn, home, runsOnSystemDefault } = this.summarize(account)
-      if (needsSignIn || (home && !runsOnSystemDefault && (await accountHoldsNoLogin(home)))) {
+      const summary = this.summarize(account)
+      const { home, runsOnSystemDefault } = summary
+      if (
+        (await this.logins.mustSignIn(summary)) ||
+        (home && !runsOnSystemDefault && (await accountHoldsNoLogin(home)))
+      ) {
         throw new Error(CLAUDE_ACCOUNT_NEEDS_SIGN_IN_MESSAGE)
       }
       effectiveTarget = accountTarget
