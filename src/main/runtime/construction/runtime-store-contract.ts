@@ -226,6 +226,7 @@ export type RuntimeStore = {
     botsEnabled?: GlobalSettings['botsEnabled']
     worktreeCardDetailsRow?: GlobalSettings['worktreeCardDetailsRow']
     hideGitDetails?: GlobalSettings['hideGitDetails']
+    sortTabsAlphabetically?: GlobalSettings['sortTabsAlphabetically']
     compactWorktreeCards?: GlobalSettings['compactWorktreeCards']
     minimaxGroupId?: GlobalSettings['minimaxGroupId']
     minimaxUsageModels?: GlobalSettings['minimaxUsageModels']

@@ -13,6 +13,7 @@ const WORKSPACE_VIEW_SETTINGS: readonly (keyof GlobalSettings)[] = [
   'experimentalWorktreeCardV2',
   'worktreeCardDetailsRow',
   'hideGitDetails',
+  'sortTabsAlphabetically',
   'showPinnedWorktreesInGroups'
 ]
 

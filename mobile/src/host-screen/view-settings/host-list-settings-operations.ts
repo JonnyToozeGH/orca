@@ -7,6 +7,7 @@ type HostListSettings = {
   compactWorktreeCards: boolean
   newCardStyle: boolean
   hideGitDetails: boolean
+  sortTabsAlphabetically: boolean
 }
 
 // Older hosts omit these settings; only explicit true overrides their disabled defaults.
@@ -24,7 +25,8 @@ const hostListSettingsReader: RpcCompatibleReader<
       showPinnedWorktreesInGroups: isOn('showPinnedWorktreesInGroups'),
       compactWorktreeCards: isOn('compactWorktreeCards'),
       newCardStyle: isOn('experimentalNewWorktreeCardStyle'),
-      hideGitDetails: isOn('hideGitDetails')
+      hideGitDetails: isOn('hideGitDetails'),
+      sortTabsAlphabetically: isOn('sortTabsAlphabetically')
     },
     salvage: { droppedPaths: [], droppedCount: 0 }
   }

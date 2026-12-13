@@ -128,6 +128,8 @@ export type MobileViewState = {
   compactWorktreeCards: boolean
   newCardStyle: boolean
   hideGitDetails: boolean
+  /** The host sorts each pane's tabs A-Z and the phone shows them in the host's order. */
+  sortTabsAlphabetically: boolean
 }
 
 export const INITIAL_MOBILE_VIEW: MobileViewState = {
@@ -142,12 +144,20 @@ export const INITIAL_MOBILE_VIEW: MobileViewState = {
   sharesOtherClientFilter: null,
   compactWorktreeCards: false,
   newCardStyle: false,
-  hideGitDetails: false
+  hideGitDetails: false,
+  sortTabsAlphabetically: false
 }
 
 // Patch only touched fields; compactWorktreeCards is written as a setting after host acceptance.
 export type MobileViewPatch = Partial<
-  Omit<MobileViewState, 'filters' | 'sharesOtherClientFilter' | 'newCardStyle' | 'hideGitDetails'>
+  Omit<
+    MobileViewState,
+    | 'filters'
+    | 'sharesOtherClientFilter'
+    | 'newCardStyle'
+    | 'hideGitDetails'
+    | 'sortTabsAlphabetically'
+  >
 > & {
   filters?: Partial<FilterState>
 }
@@ -273,6 +283,7 @@ export function applyDesktopViewSettings(
     sharesOtherClientFilter: settings.hideWorkspacesFromOtherDevices !== undefined,
     compactWorktreeCards: current.compactWorktreeCards,
     newCardStyle: current.newCardStyle,
-    hideGitDetails: current.hideGitDetails
+    hideGitDetails: current.hideGitDetails,
+    sortTabsAlphabetically: current.sortTabsAlphabetically
   }
 }
