@@ -118,6 +118,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'terminal create',
       'terminal switch',
       'terminal close',
+      'terminal dismiss',
       'terminal split',
       'terminal wake'
     ],
