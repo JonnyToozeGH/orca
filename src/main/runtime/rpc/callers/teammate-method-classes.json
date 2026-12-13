@@ -1300,6 +1300,7 @@
     "terminal.getAutoRestoreFit",
     "terminal.setAutoRestoreFit",
     "terminal.subscribeClaudeAgentViews",
+    "terminal.wake",
     "terminalDaemon.limit",
     "terminalDaemon.restartSevered",
     "terminalDaemon.setLimit",
