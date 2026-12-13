@@ -203,9 +203,21 @@ function AgentEntryRow({
       avatar={bot ? botAvatar(bot) : <AgentTypeIcon agentType={thread.agentType} size={14} />}
       title={bot ? bot.name : taskTitle}
       timestamp={thread.latestTimestamp}
-      line={statusKind === 'message' ? markdownPlainText(statusLine) : statusLine}
+      // Why: the state fallback for a monitoring row duplicates the pulse icon; real response previews stay.
+      line={
+        statusLine === null ||
+        (statusKind === 'state' && activityThreadStatusId(thread) === 'monitoring')
+          ? null
+          : statusKind === 'message'
+            ? markdownPlainText(statusLine)
+            : statusLine
+      }
       contextIcon={<AgentStateDot state={activityThreadStatusId(thread)} size="sm" />}
-      context={`${threadAgentStateLabel(thread, t)} · ${where}`}
+      context={
+        activityThreadStatusId(thread) === 'monitoring'
+          ? where
+          : `${threadAgentStateLabel(thread, t)} · ${where}`
+      }
       badge={entry.todo && !entry.gone ? t('activityInbox.toDo', 'To do') : undefined}
       selected={selected}
       onOpen={() => {
